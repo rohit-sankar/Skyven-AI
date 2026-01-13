@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SKYVEN - Setup Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .test-box {
+            background: #f8fafc;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+        
+        .test-box h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .status.pass {
+            background: #22c55e;
+            color: white;
+        }
+        
+        .status.fail {
+            background: #ef4444;
+            color: white;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin: 10px 5px;
+        }
+        
+        button:hover {
+            transform: scale(1.05);
+        }
+        
+        .center {
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        ul {
+            margin: 15px 0;
+            padding-left: 20px;
+        }
+        
+        li {
+            margin: 8px 0;
+        }
+        
+        .info {
+            background: #dbeafe;
+            border: 2px solid #3b82f6;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏙️ SKYVEN Voice Assistant</h1>
+        <p class="subtitle">Setup Test & Verification</p>
+        
+        <div class="test-box">
+            <h3>✅ Package Contents</h3>
+            <ul>
+                <li>showcase.html - Main page</li>
+                <li>showcase.css - Styling</li>
+                <li>ai-chat.js - Voice assistant</li>
+                <li>data.json - Building data</li>
+                <li>Documentation files</li>
+            </ul>
+        </div>
+        
+        <div class="test-box">
+            <h3>🔍 Browser Check</h3>
+            <p>Browser: <strong id="browser">Detecting...</strong></p>
+            <p>Speech Recognition: <span id="speech-status" class="status">Testing...</span></p>
+            <p>Text-to-Speech: <span id="tts-status" class="status">Testing...</span></p>
+            <p>Online: <span id="online-status" class="status">Testing...</span></p>
+        </div>
+        
+        <div class="test-box">
+            <h3>📁 File Check</h3>
+            <p>CSS File: <span id="css-status" class="status">Testing...</span></p>
+            <p>JS File: <span id="js-status" class="status">Testing...</span></p>
+            <p>Data File: <span id="data-status" class="status">Testing...</span></p>
+        </div>
+        
+        <div class="info">
+            <strong>💡 Quick Tip:</strong> If all checks pass, you're ready to use the voice assistant!
+            If something fails, check the documentation files for help.
+        </div>
+        
+        <div class="center">
+            <button onclick="location.href='showcase.html'">🚀 Open SKYVEN Assistant</button>
+            <button onclick="location.href='START_HERE.md'">📖 Read Instructions</button>
+        </div>
+        
+        <div class="center">
+            <p style="color: #666; font-size: 14px;">
+                Need help? Check <strong>MIC_TROUBLESHOOTING.md</strong>
+            </p>
+        </div>
+    </div>
+    
+    <script>
+        // Browser detection
+        const ua = navigator.userAgent;
+        let browserName = 'Unknown';
+        if (ua.includes('Chrome')) browserName = 'Chrome ✅';
+        else if (ua.includes('Edge')) browserName = 'Edge ✅';
+        else if (ua.includes('Safari')) browserName = 'Safari ⚠️';
+        else if (ua.includes('Firefox')) browserName = 'Firefox ❌';
+        document.getElementById('browser').textContent = browserName;
+        
+        // Speech recognition check
+        const speechStatus = document.getElementById('speech-status');
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            speechStatus.textContent = 'PASS';
+            speechStatus.className = 'status pass';
+        } else {
+            speechStatus.textContent = 'FAIL';
+            speechStatus.className = 'status fail';
+        }
+        
+        // TTS check
+        const ttsStatus = document.getElementById('tts-status');
+        if ('speechSynthesis' in window) {
+            ttsStatus.textContent = 'PASS';
+            ttsStatus.className = 'status pass';
+        } else {
+            ttsStatus.textContent = 'FAIL';
+            ttsStatus.className = 'status fail';
+        }
+        
+        // Online check
+        const onlineStatus = document.getElementById('online-status');
+        if (navigator.onLine) {
+            onlineStatus.textContent = 'PASS';
+            onlineStatus.className = 'status pass';
+        } else {
+            onlineStatus.textContent = 'FAIL';
+            onlineStatus.className = 'status fail';
+        }
+        
+        // File checks
+        async function checkFile(filename, statusId) {
+            const status = document.getElementById(statusId);
+            try {
+                const response = await fetch(filename);
+                if (response.ok) {
+                    status.textContent = 'PASS';
+                    status.className = 'status pass';
+                } else {
+                    status.textContent = 'FAIL';
+                    status.className = 'status fail';
+                }
+            } catch (error) {
+                status.textContent = 'FAIL';
+                status.className = 'status fail';
+            }
+        }
+        
+        checkFile('showcase.css', 'css-status');
+        checkFile('ai-chat.js', 'js-status');
+        checkFile('data.json', 'data-status');
+    </script>
+</body>
+</html>

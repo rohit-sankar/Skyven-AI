@@ -1,0 +1,16 @@
+# VS Code Local History
+.history/
+
+# Node modules (if any in future)
+node_modules/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+
+# Logs
+*.log

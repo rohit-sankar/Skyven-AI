@@ -1,0 +1,108 @@
+{
+  "project": {
+    "name": "SKYVEN",
+    "type": "Residential High-Rise",
+    "location": "India",
+    "total_floors": 55,
+    "floor_height_m": 3.2
+  },
+
+  "floor_types": {
+    "simplex": {
+      "range": [1, 53],
+      "description": "Single level residential apartments"
+    },
+    "duplex": {
+      "floors": [54, 55],
+      "description": "Duplex apartments with internal staircase"
+    },
+    "amenity": {
+      "clubhouse": "Roof"
+    }
+  },
+
+  "floors": {
+    "simplex_template": {
+      "core": {
+        "lifts": 6,
+        "staircases": 2,
+        "corridor_width_m": 2.4
+      },
+
+      "units": [
+        {
+          "unit_type": "3BHK",
+          "count": 2,
+          "total_area_sqm": 180,
+          "rooms": [
+            { "name": "Living Room", "size_m": [5.5, 4.2], "area_sqm": 23.1 },
+            { "name": "Dining", "size_m": [3.6, 3.0], "area_sqm": 10.8 },
+            { "name": "Kitchen", "size_m": [3.4, 2.8], "area_sqm": 9.5 },
+            { "name": "Master Bedroom", "size_m": [4.5, 3.6], "area_sqm": 16.2 },
+            { "name": "Bedroom 2", "size_m": [3.6, 3.3], "area_sqm": 11.9 },
+            { "name": "Bedroom 3", "size_m": [3.3, 3.0], "area_sqm": 9.9 },
+            { "name": "Toilet 1", "size_m": [2.4, 1.5], "area_sqm": 3.6 },
+            { "name": "Toilet 2", "size_m": [2.4, 1.5], "area_sqm": 3.6 },
+            { "name": "Balcony", "size_m": [3.0, 1.8], "area_sqm": 5.4 }
+          ]
+        },
+
+        {
+          "unit_type": "4BHK",
+          "count": 2,
+          "total_area_sqm": 240,
+          "rooms": [
+            { "name": "Living Room", "size_m": [6.2, 4.8], "area_sqm": 29.8 },
+            { "name": "Dining", "size_m": [4.2, 3.6], "area_sqm": 15.1 },
+            { "name": "Kitchen", "size_m": [3.8, 3.0], "area_sqm": 11.4 },
+            { "name": "Master Bedroom", "size_m": [4.8, 4.0], "area_sqm": 19.2 },
+            { "name": "Bedroom 2", "size_m": [3.9, 3.6], "area_sqm": 14.0 },
+            { "name": "Bedroom 3", "size_m": [3.6, 3.3], "area_sqm": 11.9 },
+            { "name": "Bedroom 4", "size_m": [3.6, 3.0], "area_sqm": 10.8 },
+            { "name": "Balcony", "size_m": [3.6, 1.8], "area_sqm": 6.5 }
+          ]
+        }
+      ]
+    },
+
+    "duplex": {
+      "floors": [54, 55],
+      "units": [
+        {
+          "unit_id": "D1",
+          "total_area_sqm": 420,
+          "levels": {
+            "lower": {
+              "floor": 54,
+              "rooms": [
+                { "name": "Double Height Living", "size_m": [6.8, 5.4] },
+                { "name": "Kitchen", "size_m": [4.2, 3.6] },
+                { "name": "Dining", "size_m": [4.5, 3.6] }
+              ]
+            },
+            "upper": {
+              "floor": 55,
+              "rooms": [
+                { "name": "Master Bedroom", "size_m": [5.0, 4.2] },
+                { "name": "Bedroom 2", "size_m": [4.0, 3.6] },
+                { "name": "Private Terrace", "size_m": [6.0, 4.0] }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+
+  "amenities": {
+    "roof_clubhouse": {
+      "spaces": [
+        { "name": "Gym", "area_sqm": 220 },
+        { "name": "Indoor Games", "area_sqm": 180 },
+        { "name": "Lounge", "area_sqm": 150 },
+        { "name": "Multipurpose Hall", "area_sqm": 300 },
+        { "name": "Open Terrace", "area_sqm": 400 }
+      ]
+    }
+  }
+}

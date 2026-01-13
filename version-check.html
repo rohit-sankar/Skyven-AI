@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Version Check</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 40px;
+            background: #f0f0f0;
+        }
+        .box {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 600px;
+            margin: 0 auto;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .good { color: green; font-weight: bold; }
+        .bad { color: red; font-weight: bold; }
+        button {
+            background: #0585fe;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        button:hover {
+            background: #0461c4;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 5px;
+            display: none;
+        }
+        #result.good {
+            background: #e8f5e9;
+            border: 2px solid green;
+        }
+        #result.bad {
+            background: #ffebee;
+            border: 2px solid red;
+        }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h1>🔍 ai-chat.js Version Checker</h1>
+        <p>This will tell you if you're using the correct version.</p>
+        <button onclick="checkVersion()">Check My Version</button>
+        <div id="result"></div>
+    </div>
+
+    <script src="ai-chat.js"></script>
+    <script>
+        function checkVersion() {
+            const result = document.getElementById('result');
+            result.style.display = 'block';
+            
+            // Check if the new simple version is loaded
+            if (window.voiceToText && window.voiceToText.recognition) {
+                // New version (good)
+                result.className = 'good';
+                result.innerHTML = `
+                    <h2 class="good">✅ CORRECT VERSION!</h2>
+                    <p>You have the NEW, simplified version.</p>
+                    <p><strong>Features:</strong></p>
+                    <ul>
+                        <li>✅ Browser speech recognition (no Whisper)</li>
+                        <li>✅ No model downloads</li>
+                        <li>✅ Works immediately</li>
+                        <li>✅ No WebSocket errors</li>
+                    </ul>
+                    <p><strong>Your microphone should work perfectly now!</strong></p>
+                    <p>Go back to showcase.html and try the mic button.</p>
+                `;
+            } else if (window.voiceToText && window.voiceToText.whisperModel !== undefined) {
+                // Old version (bad)
+                result.className = 'bad';
+                result.innerHTML = `
+                    <h2 class="bad">❌ WRONG VERSION!</h2>
+                    <p>You have the OLD version with Whisper AI.</p>
+                    <p><strong>Problems:</strong></p>
+                    <ul>
+                        <li>❌ Downloads 150MB model</li>
+                        <li>❌ WebSocket errors</li>
+                        <li>❌ Protocol timeouts</li>
+                        <li>❌ Slow to load</li>
+                    </ul>
+                    <p><strong>Solution:</strong></p>
+                    <ol>
+                        <li>Download the NEW ai-chat.js from Claude (24KB version)</li>
+                        <li>Replace your current ai-chat.js</li>
+                        <li>Clear browser cache (Ctrl+Shift+Delete)</li>
+                        <li>Hard refresh (Ctrl+Shift+R)</li>
+                        <li>Check again</li>
+                    </ol>
+                `;
+            } else {
+                // Not loaded
+                result.className = 'bad';
+                result.innerHTML = `
+                    <h2 class="bad">⚠️ FILE NOT LOADED</h2>
+                    <p>ai-chat.js is not loading properly.</p>
+                    <p>Make sure ai-chat.js is in the same folder as this file.</p>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
