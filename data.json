@@ -95,13 +95,32 @@
   },
 
   "amenities": {
-    "roof_clubhouse": {
+    "ground_floor_clubhouse": {
+      "location": "Ground Floor",
+      "description": "The ground floor clubhouse serves as the social hub of the community with premium facilities for residents.",
       "spaces": [
-        { "name": "Gym", "area_sqm": 220 },
-        { "name": "Indoor Games", "area_sqm": 180 },
-        { "name": "Lounge", "area_sqm": 150 },
+        { "name": "Reception & Concierge", "area_sqm": 80 },
+        { "name": "Residents Lounge", "area_sqm": 150 },
+        { "name": "Library & Reading Room", "area_sqm": 100 },
+        { "name": "Kids Play Area", "area_sqm": 120 },
+        { "name": "Cafeteria", "area_sqm": 140 },
+        { "name": "Indoor Swimming Pool", "area_sqm": 250 },
+        { "name": "Spa & Wellness Center", "area_sqm": 180 },
+        { "name": "Banquet Hall", "area_sqm": 300 },
+        { "name": "Landscaped Garden", "area_sqm": 500 }
+      ]
+    },
+    "roof_clubhouse": {
+      "location": "Rooftop",
+      "description": "The rooftop clubhouse offers exclusive amenities with stunning panoramic views of the city skyline.",
+      "spaces": [
+        { "name": "Gym & Fitness Center", "area_sqm": 220 },
+        { "name": "Indoor Games Room", "area_sqm": 180 },
+        { "name": "Sky Lounge", "area_sqm": 150 },
         { "name": "Multipurpose Hall", "area_sqm": 300 },
-        { "name": "Open Terrace", "area_sqm": 400 }
+        { "name": "Open Air Terrace", "area_sqm": 400 },
+        { "name": "Yoga & Meditation Deck", "area_sqm": 120 },
+        { "name": "Barbecue Area", "area_sqm": 80 }
       ]
     }
   }

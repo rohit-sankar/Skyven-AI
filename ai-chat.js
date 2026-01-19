@@ -3,9 +3,11 @@ class VoiceToTextSystem {
     constructor() {
         this.searchInput = document.getElementById('search-input');
         this.micButton = document.getElementById('mic-button');
+        this.stopSpeechButton = document.getElementById('stop-speech-button');
         this.chatMessages = document.getElementById('chat-messages');
 
         this.isRecording = false;
+        this.isSpeaking = false;
         this.recognition = null;
         this.buildingData = null;
         this.curr_floor = null;
@@ -564,6 +566,12 @@ class VoiceToTextSystem {
             });
         }
 
+        if (this.stopSpeechButton) {
+            this.stopSpeechButton.addEventListener('click', () => {
+                this.stopSpeech();
+            });
+        }
+
         if (this.searchInput) {
             // Enter key to send message
             this.searchInput.addEventListener('keypress', (e) => {
@@ -797,25 +805,66 @@ class VoiceToTextSystem {
             }
         }
 
-        // Amenity queries - EXPANDED
-        if (msg.match(/amenities|facilities|clubhouse|club house|gym|gymnasium|fitness|games|game room|lounge|terrace|roof|rooftop|swimming|pool|multipurpose|hall/i)) {
-            // Check for specific amenity
+        // Amenity queries - EXPANDED with differentiation between roof and ground floor clubhouse
+        if (msg.match(/amenities|facilities|clubhouse|club house|gym|gymnasium|fitness|games|game room|lounge|terrace|roof|rooftop|swimming|pool|multipurpose|hall|ground floor|library|spa|kids|play area|cafeteria|banquet|garden|yoga|meditation|barbecue|bbq/i)) {
+            // Check for roof clubhouse specifically
+            if (msg.match(/roof|rooftop|top|sky/i) && msg.match(/clubhouse|club house|amenities|facilities/i)) {
+                return this.describeRoofClubhouse(this.buildingData);
+            }
+            
+            // Check for ground floor clubhouse specifically
+            if (msg.match(/ground|ground floor|below|entrance|lobby/i) && msg.match(/clubhouse|club house|amenities|facilities/i)) {
+                return this.describeGroundClubhouse(this.buildingData);
+            }
+            
+            // Check for general clubhouse query - provide both
+            if (msg.match(/clubhouse|club house/i) && !msg.match(/roof|rooftop|ground|floor/i)) {
+                return this.describeBothClubhouses(this.buildingData);
+            }
+            
+            // Check for specific amenity with location
             if (msg.includes('gym') || msg.includes('fitness')) {
-                return this.describeSpecificAmenity('gym', this.buildingData);
+                return this.describeSpecificAmenity('gym', this.buildingData, msg);
             }
             if (msg.includes('game') || msg.includes('indoor game')) {
-                return this.describeSpecificAmenity('games', this.buildingData);
+                return this.describeSpecificAmenity('games', this.buildingData, msg);
             }
             if (msg.includes('lounge')) {
-                return this.describeSpecificAmenity('lounge', this.buildingData);
+                return this.describeSpecificAmenity('lounge', this.buildingData, msg);
             }
-            if (msg.includes('hall') || msg.includes('multipurpose')) {
-                return this.describeSpecificAmenity('hall', this.buildingData);
+            if (msg.includes('hall') || msg.includes('multipurpose') || msg.includes('banquet')) {
+                return this.describeSpecificAmenity('hall', this.buildingData, msg);
             }
-            if (msg.includes('terrace') || msg.includes('roof')) {
-                return this.describeSpecificAmenity('terrace', this.buildingData);
+            if (msg.includes('terrace')) {
+                return this.describeSpecificAmenity('terrace', this.buildingData, msg);
             }
-            return this.describeAmenities(this.buildingData);
+            if (msg.includes('pool') || msg.includes('swimming')) {
+                return this.describeSpecificAmenity('pool', this.buildingData, msg);
+            }
+            if (msg.includes('spa') || msg.includes('wellness')) {
+                return this.describeSpecificAmenity('spa', this.buildingData, msg);
+            }
+            if (msg.includes('kids') || msg.includes('play area') || msg.includes('children')) {
+                return this.describeSpecificAmenity('kids', this.buildingData, msg);
+            }
+            if (msg.includes('library') || msg.includes('reading')) {
+                return this.describeSpecificAmenity('library', this.buildingData, msg);
+            }
+            if (msg.includes('cafeteria') || msg.includes('cafe') || msg.includes('coffee')) {
+                return this.describeSpecificAmenity('cafeteria', this.buildingData, msg);
+            }
+            if (msg.includes('garden') || msg.includes('landscape')) {
+                return this.describeSpecificAmenity('garden', this.buildingData, msg);
+            }
+            if (msg.includes('yoga') || msg.includes('meditation')) {
+                return this.describeSpecificAmenity('yoga', this.buildingData, msg);
+            }
+            if (msg.includes('barbecue') || msg.includes('bbq') || msg.includes('barbeque')) {
+                return this.describeSpecificAmenity('barbecue', this.buildingData, msg);
+            }
+            
+            // General amenities query
+            return this.describeAllAmenities(this.buildingData);
         }
 
         // Unit type queries
@@ -969,9 +1018,10 @@ class VoiceToTextSystem {
     describeEntrance(data) {
         const simplexFloors = data.floor_types.simplex.range[1] - data.floor_types.simplex.range[0] + 1;
         const duplexFloors = data.floor_types.duplex.floors.length;
-        const amenities = data.amenities.roof_clubhouse.spaces.map(s => s.name).join(', ');
+        const roofAmenities = data.amenities.roof_clubhouse.spaces.length;
+        const groundAmenities = data.amenities.ground_floor_clubhouse.spaces.length;
         
-        return `🏢 Welcome to ${data.project.name}! You are standing at the grand entrance of this prestigious ${data.project.type} located in ${data.project.location}. ${data.project.name} is an architectural masterpiece featuring ${data.project.total_floors} floors of luxury living. The building offers ${simplexFloors} floors of spacious simplex apartments in 3BHK and 4BHK configurations, plus ${duplexFloors} exclusive duplex penthouses at the top. The crown jewel is our rooftop clubhouse with world-class amenities including: ${amenities}. Each floor is ${data.project.floor_height_m} meters high, ensuring spacious and airy interiors. Would you like to explore a specific floor or learn about our amenities?`;
+        return `🏢 Welcome to ${data.project.name}! You are standing at the grand entrance of this prestigious ${data.project.type} located in ${data.project.location}. ${data.project.name} is an architectural masterpiece featuring ${data.project.total_floors} floors of luxury living. The building offers ${simplexFloors} floors of spacious simplex apartments in 3BHK and 4BHK configurations, plus ${duplexFloors} exclusive duplex penthouses at the top. We have TWO magnificent clubhouses: a ground floor clubhouse with ${groundAmenities} premium amenities including swimming pool, spa, and banquet hall, plus a rooftop clubhouse with ${roofAmenities} luxury facilities offering panoramic city views. Each floor is ${data.project.floor_height_m} meters high, ensuring spacious and airy interiors. Would you like to explore a specific floor or learn about our clubhouses?`;
     }
 
     describeSimplexFloor(floor, data) {
@@ -1006,52 +1056,155 @@ class VoiceToTextSystem {
         return `🏰 Welcome to Floor ${floor}, part of ${data.project.name}'s most prestigious residence! This is one of the exclusive duplex penthouses spanning ${unit.total_area_sqm} square meters (approximately ${totalSqft} square feet) across floors ${duplexFloors[0]} and ${duplexFloors[1]}. ${levelInfo} These ultra-luxury homes represent the pinnacle of refined living.`;
     }
 
-    describeSpecificAmenity(amenityType, data) {
-        const spaces = data.amenities.roof_clubhouse.spaces;
+    describeSpecificAmenity(amenityType, data, msg = '') {
+        const isRoof = msg.match(/roof|rooftop|top|sky/i);
+        const isGround = msg.match(/ground|ground floor|below|entrance|lobby/i);
+        
+        const roofSpaces = data.amenities.roof_clubhouse.spaces;
+        const groundSpaces = data.amenities.ground_floor_clubhouse.spaces;
         
         if (amenityType === 'gym') {
-            const gym = spaces.find(s => s.name.toLowerCase().includes('gym'));
+            const gym = roofSpaces.find(s => s.name.toLowerCase().includes('gym'));
             if (gym) {
-                return `The ${gym.name} is a state-of-the-art ${gym.area_sqm} square meter facility located on the rooftop. It features modern equipment for cardio, strength training, and functional fitness. Perfect for maintaining your health and wellness routine.`;
+                return `🏋️ The ${gym.name} is a state-of-the-art ${gym.area_sqm} square meters facility located on the rooftop clubhouse. It features modern equipment for cardio, strength training, and functional fitness. Enjoy working out with panoramic city views. Perfect for maintaining your health and wellness routine.`;
             }
         }
         
         if (amenityType === 'games') {
-            const games = spaces.find(s => s.name.toLowerCase().includes('game'));
+            const games = roofSpaces.find(s => s.name.toLowerCase().includes('game'));
             if (games) {
-                return `The ${games.name} area spans ${games.area_sqm} square meters on the rooftop. It's equipped for various indoor sports and recreational activities including table tennis, carrom, chess, and more. Great for family fun and relaxation.`;
+                return `🎮 The ${games.name} spans ${games.area_sqm} square meters on the rooftop clubhouse. It's equipped for various indoor sports and recreational activities including table tennis, carrom, chess, and more. Great for family fun and relaxation with stunning views.`;
             }
         }
         
         if (amenityType === 'lounge') {
-            const lounge = spaces.find(s => s.name.toLowerCase().includes('lounge'));
-            if (lounge) {
-                return `The ${lounge.name} is a ${lounge.area_sqm} square meter elegant space on the rooftop clubhouse. It's perfect for socializing, hosting guests, or simply unwinding after a long day with stunning views.`;
+            // Check both locations
+            if (isRoof || !isGround) {
+                const skyLounge = roofSpaces.find(s => s.name.toLowerCase().includes('lounge'));
+                if (skyLounge) {
+                    return `☁️ The ${skyLounge.name} is a ${skyLounge.area_sqm} square meters elegant space on the rooftop clubhouse. It's perfect for socializing, hosting guests, or simply unwinding after a long day with stunning panoramic city views.`;
+                }
+            }
+            if (isGround || !isRoof) {
+                const residentsLounge = groundSpaces.find(s => s.name.toLowerCase().includes('lounge'));
+                if (residentsLounge) {
+                    return `🛋️ The ${residentsLounge.name} is a ${residentsLounge.area_sqm} square meters comfortable space on the ground floor clubhouse. Perfect for casual meetings, reading, or socializing with neighbors in a cozy atmosphere.`;
+                }
             }
         }
         
         if (amenityType === 'hall') {
-            const hall = spaces.find(s => s.name.toLowerCase().includes('hall'));
-            if (hall) {
-                return `The ${hall.name} is a spacious ${hall.area_sqm} square meter venue on the rooftop. It's ideal for events, celebrations, meetings, yoga sessions, or community gatherings. A versatile space for residents.`;
+            if (isRoof || !isGround) {
+                const hall = roofSpaces.find(s => s.name.toLowerCase().includes('hall'));
+                if (hall) {
+                    return `🎪 The ${hall.name} is a spacious ${hall.area_sqm} square meters venue on the rooftop clubhouse. It's ideal for events, celebrations, meetings, yoga sessions, or community gatherings with breathtaking views. A versatile space for residents.`;
+                }
+            }
+            if (isGround || !isRoof) {
+                const banquet = groundSpaces.find(s => s.name.toLowerCase().includes('banquet') || s.name.toLowerCase().includes('hall'));
+                if (banquet) {
+                    return `🎉 The ${banquet.name} is a grand ${banquet.area_sqm} square meters venue on the ground floor clubhouse. Perfect for hosting large celebrations, weddings, parties, and community events with elegant interiors and professional service.`;
+                }
             }
         }
         
         if (amenityType === 'terrace') {
-            const terrace = spaces.find(s => s.name.toLowerCase().includes('terrace'));
+            const terrace = roofSpaces.find(s => s.name.toLowerCase().includes('terrace'));
             if (terrace) {
-                return `The ${terrace.name} is an expansive ${terrace.area_sqm} square meter outdoor space on the rooftop. Enjoy panoramic views, fresh air, and open sky. Perfect for evening strolls, morning yoga, or outdoor gatherings.`;
+                return `🌅 The ${terrace.name} is an expansive ${terrace.area_sqm} square meters outdoor space on the rooftop clubhouse. Enjoy panoramic views, fresh air, and open sky. Perfect for evening strolls, morning yoga, or outdoor gatherings with stunning city vistas.`;
             }
         }
         
-        return this.describeAmenities(data);
+        if (amenityType === 'pool') {
+            const pool = groundSpaces.find(s => s.name.toLowerCase().includes('pool') || s.name.toLowerCase().includes('swimming'));
+            if (pool) {
+                return `🏊 The ${pool.name} is a luxurious ${pool.area_sqm} square meters facility on the ground floor clubhouse. Temperature-controlled year-round, it features lap lanes, a shallow section for kids, and modern filtration systems. Perfect for fitness, recreation, or family fun.`;
+            }
+        }
+        
+        if (amenityType === 'spa') {
+            const spa = groundSpaces.find(s => s.name.toLowerCase().includes('spa') || s.name.toLowerCase().includes('wellness'));
+            if (spa) {
+                return `💆 The ${spa.name} is a premium ${spa.area_sqm} square meters facility on the ground floor clubhouse. Offering massage therapy, steam rooms, sauna, and relaxation areas. Rejuvenate your body and mind in this tranquil wellness sanctuary.`;
+            }
+        }
+        
+        if (amenityType === 'kids') {
+            const kids = groundSpaces.find(s => s.name.toLowerCase().includes('kids') || s.name.toLowerCase().includes('play'));
+            if (kids) {
+                return `🧸 The ${kids.name} is a safe and fun ${kids.area_sqm} square meters space on the ground floor clubhouse. Equipped with age-appropriate toys, games, and play equipment. A perfect space for children to play and socialize under supervision.`;
+            }
+        }
+        
+        if (amenityType === 'library') {
+            const library = groundSpaces.find(s => s.name.toLowerCase().includes('library') || s.name.toLowerCase().includes('reading'));
+            if (library) {
+                return `📚 The ${library.name} is a peaceful ${library.area_sqm} square meters sanctuary on the ground floor clubhouse. Stocked with books, magazines, and comfortable seating. An ideal quiet space for reading, studying, or focused work.`;
+            }
+        }
+        
+        if (amenityType === 'cafeteria') {
+            const cafe = groundSpaces.find(s => s.name.toLowerCase().includes('cafeteria') || s.name.toLowerCase().includes('cafe'));
+            if (cafe) {
+                return `☕ The ${cafe.name} is a modern ${cafe.area_sqm} square meters dining space on the ground floor clubhouse. Serving coffee, snacks, and light meals throughout the day. A great spot to grab a bite or socialize with neighbors.`;
+            }
+        }
+        
+        if (amenityType === 'garden') {
+            const garden = groundSpaces.find(s => s.name.toLowerCase().includes('garden') || s.name.toLowerCase().includes('landscape'));
+            if (garden) {
+                return `🌳 The ${garden.name} is a beautiful ${garden.area_sqm} square meters outdoor space on the ground floor. Featuring lush greenery, walking paths, seating areas, and water features. Perfect for morning walks, evening strolls, or simply connecting with nature.`;
+            }
+        }
+        
+        if (amenityType === 'yoga') {
+            const yoga = roofSpaces.find(s => s.name.toLowerCase().includes('yoga') || s.name.toLowerCase().includes('meditation'));
+            if (yoga) {
+                return `🧘 The ${yoga.name} is a serene ${yoga.area_sqm} square meters space on the rooftop clubhouse. Perfect for yoga, meditation, and mindfulness practices with fresh air and inspiring views. Start or end your day in this peaceful setting.`;
+            }
+        }
+        
+        if (amenityType === 'barbecue') {
+            const bbq = roofSpaces.find(s => s.name.toLowerCase().includes('barbecue') || s.name.toLowerCase().includes('bbq'));
+            if (bbq) {
+                return `🍖 The ${bbq.name} is a dedicated ${bbq.area_sqm} square meters outdoor space on the rooftop clubhouse. Equipped with grills and seating for outdoor dining. Perfect for weekend gatherings, parties, or enjoying grilled meals with family and friends.`;
+            }
+        }
+        
+        return this.describeAllAmenities(data);
     }
 
-    describeAmenities(data) {
+    describeRoofClubhouse(data) {
         const spaces = data.amenities.roof_clubhouse.spaces;
         const totalArea = spaces.reduce((sum, s) => sum + s.area_sqm, 0);
         const amenityList = spaces.map(s => `• ${s.name} (${s.area_sqm} square meters)`).join('\n');
-        return `The rooftop clubhouse at ${data.project.name} features world-class amenities spanning ${totalArea} square meters:\n${amenityList}\n\nAll these premium facilities are exclusively for residents on the rooftop level, offering luxury living at its finest.`;
+        return `🏙️ **Rooftop Clubhouse** at ${data.project.name}\n\n${data.amenities.roof_clubhouse.description}\n\nSpanning ${totalArea} square meters with panoramic city views:\n${amenityList}\n\nExperience luxury at new heights with world-class amenities and breathtaking vistas!`;
+    }
+    
+    describeGroundClubhouse(data) {
+        const spaces = data.amenities.ground_floor_clubhouse.spaces;
+        const totalArea = spaces.reduce((sum, s) => sum + s.area_sqm, 0);
+        const amenityList = spaces.map(s => `• ${s.name} (${s.area_sqm} square meters)`).join('\n');
+        return `🏛️ **Ground Floor Clubhouse** at ${data.project.name}\n\n${data.amenities.ground_floor_clubhouse.description}\n\nSpanning ${totalArea} square meters:\n${amenityList}\n\nYour gateway to luxury living with premium facilities right at your doorstep!`;
+    }
+    
+    describeBothClubhouses(data) {
+        const roofSpaces = data.amenities.roof_clubhouse.spaces;
+        const groundSpaces = data.amenities.ground_floor_clubhouse.spaces;
+        const roofArea = roofSpaces.reduce((sum, s) => sum + s.area_sqm, 0);
+        const groundArea = groundSpaces.reduce((sum, s) => sum + s.area_sqm, 0);
+        const roofList = roofSpaces.map(s => `  • ${s.name}`).join('\n');
+        const groundList = groundSpaces.map(s => `  • ${s.name}`).join('\n');
+        
+        return `🏢 ${data.project.name} features **TWO world-class clubhouses** for residents:\n\n🏛️ **Ground Floor Clubhouse** (${groundArea} square meters):\n${groundList}\n\n🏙️ **Rooftop Clubhouse** (${roofArea} square meters):\n${roofList}\n\nExperience the best of both worlds - convenience at ground level and luxury with a view at the top! Would you like to know more about a specific clubhouse or amenity?`;
+    }
+    
+    describeAllAmenities(data) {
+        return this.describeBothClubhouses(data);
+    }
+    
+    describeAmenities(data) {
+        return this.describeBothClubhouses(data);
     }
 
     describeUnitTypes(data) {
@@ -1079,7 +1232,17 @@ class VoiceToTextSystem {
         const duplex = data.floor_types.duplex;
         const totalUnits = data.floors.simplex_template.units.reduce((sum, u) => sum + u.count, 0) * (simplex.range[1] - simplex.range[0] + 1);
         
-        return `${data.project.name} is a prestigious ${data.project.type} located in ${data.project.location}. This architectural masterpiece spans ${data.project.total_floors} floors with approximately ${totalUnits} residences. Floors ${simplex.range[0]}-${simplex.range[1]} offer spacious simplex apartments in 3BHK and 4BHK configurations. The crown jewels are the exclusive duplex penthouses on floors ${duplex.floors[0]}-${duplex.floors[1]}. The rooftop features a luxurious clubhouse with gym, games area, lounge, multipurpose hall, and open terrace. Every detail is crafted for modern, upscale living.`;
+        return `${data.project.name} is a prestigious ${data.project.type} located in ${data.project.location}. This architectural masterpiece spans ${data.project.total_floors} floors with approximately ${totalUnits} residences. Floors ${simplex.range[0]}-${simplex.range[1]} offer spacious simplex apartments in 3BHK and 4BHK configurations. The crown jewels are the exclusive duplex penthouses on floors ${duplex.floors[0]}-${duplex.floors[1]}. The building features TWO world-class clubhouses: a ground floor clubhouse with swimming pool, spa, banquet hall, and more, plus a rooftop clubhouse with gym, games area, sky lounge, multipurpose hall, and open terrace offering panoramic city views. Every detail is crafted for modern, upscale living.`;
+    }
+
+    stopSpeech() {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            this.isSpeaking = false;
+            this.stopSpeechButton.style.display = 'none';
+            this.addSystemMessage('⏹️ Speech stopped');
+            console.log('⏹️ Speech synthesis stopped by user');
+        }
     }
 
     speakAnswer(text) {
@@ -1090,6 +1253,10 @@ class VoiceToTextSystem {
 
         // Cancel any ongoing speech
         window.speechSynthesis.cancel();
+        
+        // Show stop button
+        this.isSpeaking = true;
+        this.stopSpeechButton.style.display = 'flex';
         
         const utterance = new SpeechSynthesisUtterance(text);
         
@@ -1162,14 +1329,20 @@ class VoiceToTextSystem {
             // Add event listeners for debugging
             utterance.onstart = () => {
                 console.log('🎤 Speech started');
+                this.isSpeaking = true;
+                this.stopSpeechButton.style.display = 'flex';
             };
             
             utterance.onend = () => {
                 console.log('✅ Speech completed');
+                this.isSpeaking = false;
+                this.stopSpeechButton.style.display = 'none';
             };
             
             utterance.onerror = (event) => {
                 console.error('❌ Speech error:', event.error);
+                this.isSpeaking = false;
+                this.stopSpeechButton.style.display = 'none';
             };
             
             // Ensure speech synthesis is ready
