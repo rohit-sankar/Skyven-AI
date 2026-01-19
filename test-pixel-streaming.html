@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixel Streaming API Test</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+        }
+        .container {
+            background: rgba(15, 52, 96, 0.6);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 255, 136, 0.2);
+            border: 1px solid rgba(0, 255, 136, 0.1);
+        }
+        h1 {
+            color: #00ff88;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #aaa;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        .endpoint-box {
+            background: #0a0a0a;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #00ddff;
+        }
+        .endpoint-box code {
+            color: #00ddff;
+            font-size: 16px;
+        }
+        button {
+            background: linear-gradient(135deg, #00ff88 0%, #00cc66 100%);
+            color: #1a1a2e;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px 5px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 255, 136, 0.4);
+        }
+        button:disabled {
+            background: #444;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .recording {
+            background: linear-gradient(135deg, #ff4444 0%, #cc0000 100%);
+        }
+        .controls {
+            text-align: center;
+            margin: 30px 0;
+        }
+        .output {
+            background: #0a0a0a;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            min-height: 150px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+        }
+        .json-key {
+            color: #ff79c6;
+        }
+        .json-string {
+            color: #50fa7b;
+        }
+        .json-number {
+            color: #bd93f9;
+        }
+        .status {
+            color: #888;
+            font-size: 12px;
+        }
+        .success {
+            color: #00ff88;
+        }
+        .error {
+            color: #ff4444;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .info-card {
+            background: rgba(0, 255, 136, 0.05);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 255, 136, 0.2);
+        }
+        .info-card h4 {
+            margin: 0 0 10px 0;
+            color: #00ff88;
+            font-size: 14px;
+        }
+        .info-card ul {
+            margin: 5px 0;
+            padding-left: 20px;
+            font-size: 12px;
+            color: #ccc;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Pixel Streaming API Test</h1>
+        <div class="subtitle">Test structured JSON commands for Unreal Engine</div>
+        
+        <div class="endpoint-box">
+            <strong>API Endpoint:</strong> <code>POST http://localhost:5000/transcribe</code><br>
+            <strong>Response Format:</strong> <code>{"type": "AI_COMMAND", "intent": "...", "value": ..., "text": "..."}</code>
+        </div>
+
+        <div class="controls">
+            <button id="recordBtn">🎤 Start Recording</button>
+            <button id="stopBtn" disabled class="recording">⏹️ Stop Recording</button>
+        </div>
+
+        <div class="output" id="output">
+            <div class="status">Ready. Click "Start Recording" and speak a command...</div>
+        </div>
+
+        <div class="info-grid">
+            <div class="info-card">
+                <h4>📍 Navigation Commands</h4>
+                <ul>
+                    <li>"Take me to floor 23" → GoToFloor</li>
+                    <li>"Show roof clubhouse" → NavigateToAmenity</li>
+                    <li>"Go to entrance" → NavigateToEntrance</li>
+                </ul>
+            </div>
+            <div class="info-card">
+                <h4>ℹ️ Information Commands</h4>
+                <ul>
+                    <li>"Show me the rooms" → ShowRooms</li>
+                    <li>"Tell me about amenities" → ShowAmenities</li>
+                    <li>"Show duplex" → ShowDuplex</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="endpoint-box" style="margin-top: 30px; border-left-color: #bd93f9;">
+            <strong style="color: #bd93f9;">💡 Unreal Integration:</strong><br>
+            <small style="color: #aaa;">
+                In Unreal Blueprint: <strong>On Pixel Streaming UI Interaction</strong> event<br>
+                → Parse JSON → Switch on "intent" → Execute corresponding function
+            </small>
+        </div>
+    </div>
+
+    <script>
+        let mediaRecorder;
+        let audioChunks = [];
+        const recordBtn = document.getElementById('recordBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const output = document.getElementById('output');
+
+        recordBtn.addEventListener('click', async () => {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+
+                mediaRecorder.ondataavailable = (event) => {
+                    audioChunks.push(event.data);
+                };
+
+                mediaRecorder.onstop = async () => {
+                    await processRecording();
+                    stream.getTracks().forEach(track => track.stop());
+                };
+
+                mediaRecorder.start();
+                recordBtn.disabled = true;
+                stopBtn.disabled = false;
+                output.innerHTML = '<div style="color: #ffaa00;">🎙️ Recording... Speak your command now!</div>';
+            } catch (error) {
+                output.innerHTML = `<div class="error">❌ Microphone error: ${error.message}</div>`;
+            }
+        });
+
+        stopBtn.addEventListener('click', () => {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+                recordBtn.disabled = false;
+                stopBtn.disabled = true;
+            }
+        });
+
+        async function processRecording() {
+            try {
+                output.innerHTML = '<div style="color: #00aaff;">⏳ Processing audio...</div>';
+
+                const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                const formData = new FormData();
+                formData.append('audio', audioBlob, 'recording.webm');
+
+                const response = await fetch('http://localhost:5000/transcribe', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || `Server error: ${response.status}`);
+                }
+
+                const jsonCommand = await response.json();
+
+                // Pretty print the JSON
+                const jsonString = JSON.stringify(jsonCommand, null, 2);
+                const highlighted = syntaxHighlight(jsonString);
+
+                output.innerHTML = `
+                    <div class="success">✅ SUCCESS! JSON Response:</div>
+                    <pre style="margin: 15px 0; line-height: 1.6;">${highlighted}</pre>
+                    <div style="color: #888; font-size: 11px; margin-top: 15px; padding-top: 15px; border-top: 1px solid #333;">
+                        This JSON can be sent to Unreal via:<br>
+                        <code style="color: #00ddff;">window.pixelStreaming.emitUIInteraction(${JSON.stringify(jsonCommand)})</code>
+                    </div>
+                `;
+
+                console.log('API Response:', jsonCommand);
+
+            } catch (error) {
+                output.innerHTML = `
+                    <div class="error">❌ Error: ${error.message}</div>
+                    <div style="color: #888; margin-top: 10px; font-size: 12px;">
+                        Make sure the Whisper server is running on port 5000
+                    </div>
+                `;
+            }
+        }
+
+        function syntaxHighlight(json) {
+            json = json.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function (match) {
+                let cls = 'json-number';
+                if (/^"/.test(match)) {
+                    if (/:$/.test(match)) {
+                        cls = 'json-key';
+                    } else {
+                        cls = 'json-string';
+                    }
+                } else if (/true|false/.test(match)) {
+                    cls = 'json-boolean';
+                } else if (/null/.test(match)) {
+                    cls = 'json-null';
+                }
+                return '<span class="' + cls + '">' + match + '</span>';
+            });
+        }
+    </script>
+</body>
+</html>

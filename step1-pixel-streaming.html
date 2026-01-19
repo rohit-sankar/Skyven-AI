@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STEP 1 - Pixel Streaming Command Sender</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        h1 {
+            font-size: 2.5em;
+            color: #00ff88;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #aaa;
+            font-size: 1.1em;
+        }
+        .main-section {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(0, 255, 136, 0.2);
+        }
+        .status-indicator {
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: bold;
+            margin: 10px 5px;
+        }
+        .status-ready {
+            background: #00ff88;
+            color: #000;
+        }
+        .status-not-ready {
+            background: #ff4444;
+            color: #fff;
+        }
+        .controls {
+            text-align: center;
+            margin: 30px 0;
+        }
+        button {
+            background: linear-gradient(135deg, #00ff88, #00cc66);
+            color: #000;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3);
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 255, 136, 0.5);
+        }
+        button:disabled {
+            background: #444;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .recording {
+            background: linear-gradient(135deg, #ff4444, #cc0000);
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .output-section {
+            background: #0a0a0a;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            min-height: 150px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            border: 1px solid #333;
+        }
+        .log-entry {
+            padding: 8px;
+            margin: 5px 0;
+            border-radius: 5px;
+            border-left: 3px solid;
+        }
+        .log-info {
+            background: rgba(0, 170, 255, 0.1);
+            border-left-color: #00aaff;
+            color: #00aaff;
+        }
+        .log-success {
+            background: rgba(0, 255, 136, 0.1);
+            border-left-color: #00ff88;
+            color: #00ff88;
+        }
+        .log-warning {
+            background: rgba(255, 170, 0, 0.1);
+            border-left-color: #ffaa00;
+            color: #ffaa00;
+        }
+        .log-error {
+            background: rgba(255, 68, 68, 0.1);
+            border-left-color: #ff4444;
+            color: #ff4444;
+        }
+        .code-box {
+            background: #1a1a1a;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+        .code-box pre {
+            color: #00ff88;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .json-display {
+            background: #000;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border: 1px solid #00ff88;
+        }
+        .json-key { color: #ff79c6; }
+        .json-string { color: #50fa7b; }
+        .json-number { color: #bd93f9; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎮 STEP 1: Pixel Streaming Command Sender</h1>
+            <p class="subtitle">Voice → Whisper API → Unreal Engine</p>
+        </header>
+
+        <div class="main-section">
+            <h2 style="color: #00ddff; margin-bottom: 20px;">System Status</h2>
+            <div>
+                <span id="apiStatus" class="status-indicator status-not-ready">API: Checking...</span>
+                <span id="pixelStreamingStatus" class="status-indicator status-not-ready">Pixel Streaming: Not Connected</span>
+            </div>
+
+            <div class="controls">
+                <button id="recordBtn">🎤 Start Recording</button>
+                <button id="stopBtn" disabled class="recording">⏹️ Stop Recording</button>
+            </div>
+
+            <div class="output-section" id="outputLog">
+                <div class="log-info">System initialized. Ready to record voice commands.</div>
+            </div>
+        </div>
+
+        <div class="main-section">
+            <h2 style="color: #00ddff; margin-bottom: 20px;">📋 STEP 1 Implementation Code</h2>
+            <div class="code-box">
+                <pre>// ✅ STEP 1 — Send text from the WEB page (JavaScript)
+
+function sendTextToUnreal(command) {
+    console.log('🎮 Sending command to Unreal Engine:', command);
+    
+    if (!window.pixelStreaming) {
+        console.error("Pixel Streaming not ready");
+        return false;
+    }
+
+    const message = {
+        type: "AI_COMMAND",
+        command: command  // e.g., "floor|28", "entrance", etc.
+    };
+
+    window.pixelStreaming.emitUIInteraction(message);
+    console.log('✅ Command sent successfully');
+    return true;
+}
+
+// 📌 Usage: Call this when API returns command
+sendTextToUnreal("floor|28");</pre>
+            </div>
+
+            <div style="background: rgba(189, 147, 249, 0.1); padding: 15px; border-radius: 8px; border-left: 3px solid #bd93f9;">
+                <strong style="color: #bd93f9;">💡 How it works:</strong><br>
+                <small style="color: #ccc;">
+                    1. User speaks → Microphone captures audio<br>
+                    2. Audio sent to Whisper API → Returns command JSON<br>
+                    3. <code style="background: #000; padding: 2px 6px; border-radius: 3px; color: #00ff88;">sendTextToUnreal()</code> sends command to Unreal Engine<br>
+                    4. Unreal receives via <strong>On Pixel Streaming UI Interaction</strong> event
+                </small>
+            </div>
+        </div>
+
+        <div class="main-section">
+            <h2 style="color: #00ddff; margin-bottom: 20px;">📊 Last Command Sent</h2>
+            <div id="lastCommand" class="json-display">
+                <div style="color: #888;">No command sent yet</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // STEP 1 IMPLEMENTATION
+        // ============================================
+
+        /**
+         * Send command to Unreal Engine via Pixel Streaming
+         * This is the main function for STEP 1
+         */
+        function sendTextToUnreal(command) {
+            console.log('🎮 Sending command to Unreal Engine:', command);
+            addLog('info', `🎮 Attempting to send: ${command}`);
+            
+            // Check if Pixel Streaming is available
+            if (!window.pixelStreaming) {
+                console.warn('⚠️ Pixel Streaming not ready');
+                addLog('warning', '⚠️ Pixel Streaming not connected (this is normal in browser testing)');
+                
+                // Show what would be sent
+                displayCommand(command);
+                return false;
+            }
+
+            try {
+                // Create the message object for Unreal
+                const message = {
+                    type: "AI_COMMAND",
+                    command: command
+                };
+
+                // Send to Unreal Engine
+                window.pixelStreaming.emitUIInteraction(message);
+                
+                addLog('success', `✅ Command sent to Unreal: ${command}`);
+                displayCommand(command);
+                return true;
+            } catch (error) {
+                console.error('❌ Error sending to Unreal:', error);
+                addLog('error', `❌ Error: ${error.message}`);
+                return false;
+            }
+        }
+
+        // ============================================
+        // VOICE RECORDING & API INTEGRATION
+        // ============================================
+
+        let mediaRecorder;
+        let audioChunks = [];
+        const recordBtn = document.getElementById('recordBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const WHISPER_API = 'http://localhost:5000/transcribe';
+
+        // Check API status on load
+        checkAPIStatus();
+
+        recordBtn.addEventListener('click', async () => {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+
+                mediaRecorder.ondataavailable = (event) => {
+                    audioChunks.push(event.data);
+                };
+
+                mediaRecorder.onstop = async () => {
+                    await processRecording();
+                    stream.getTracks().forEach(track => track.stop());
+                };
+
+                mediaRecorder.start();
+                recordBtn.disabled = true;
+                stopBtn.disabled = false;
+                addLog('info', '🎙️ Recording started... Speak your command!');
+            } catch (error) {
+                addLog('error', `❌ Microphone error: ${error.message}`);
+            }
+        });
+
+        stopBtn.addEventListener('click', () => {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+                recordBtn.disabled = false;
+                stopBtn.disabled = true;
+                addLog('info', '⏹️ Recording stopped');
+            }
+        });
+
+        async function processRecording() {
+            try {
+                addLog('info', '⏳ Processing audio...');
+
+                const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                const formData = new FormData();
+                formData.append('audio', audioBlob, 'recording.webm');
+
+                // Call Whisper API
+                const response = await fetch(WHISPER_API, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API error: ${response.status}`);
+                }
+
+                const result = await response.json();
+                const command = result.command;
+
+                addLog('success', `📝 Transcribed command: ${command}`);
+
+                // ✅ STEP 1: Send to Unreal Engine
+                sendTextToUnreal(command);
+
+            } catch (error) {
+                addLog('error', `❌ Error: ${error.message}`);
+            }
+        }
+
+        async function checkAPIStatus() {
+            try {
+                const response = await fetch('http://localhost:5000/health');
+                if (response.ok) {
+                    document.getElementById('apiStatus').textContent = 'API: Connected ✓';
+                    document.getElementById('apiStatus').className = 'status-indicator status-ready';
+                    addLog('success', '✅ Whisper API is online');
+                } else {
+                    throw new Error('API not responding');
+                }
+            } catch (error) {
+                document.getElementById('apiStatus').textContent = 'API: Offline ✗';
+                addLog('error', '❌ Whisper API not available. Start the server first.');
+            }
+
+            // Check Pixel Streaming
+            if (window.pixelStreaming) {
+                document.getElementById('pixelStreamingStatus').textContent = 'Pixel Streaming: Connected ✓';
+                document.getElementById('pixelStreamingStatus').className = 'status-indicator status-ready';
+                addLog('success', '✅ Pixel Streaming detected');
+            } else {
+                addLog('warning', '⚠️ Pixel Streaming not detected (normal for browser testing)');
+            }
+        }
+
+        function addLog(type, message) {
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry log-${type}`;
+            logEntry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            document.getElementById('outputLog').appendChild(logEntry);
+            document.getElementById('outputLog').scrollTop = document.getElementById('outputLog').scrollHeight;
+        }
+
+        function displayCommand(command) {
+            const commandDisplay = document.getElementById('lastCommand');
+            const json = {
+                type: "AI_COMMAND",
+                command: command
+            };
+            
+            const jsonString = JSON.stringify(json, null, 2);
+            const highlighted = syntaxHighlight(jsonString);
+            
+            commandDisplay.innerHTML = `
+                <div style="color: #00ff88; font-weight: bold; margin-bottom: 10px;">
+                    Command sent to Unreal Engine:
+                </div>
+                <pre style="margin: 0; line-height: 1.6;">${highlighted}</pre>
+                <div style="color: #888; font-size: 11px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #333;">
+                    This JSON is received in Unreal Blueprint via:<br>
+                    <strong style="color: #bd93f9;">Event On Pixel Streaming UI Interaction</strong>
+                </div>
+            `;
+        }
+
+        function syntaxHighlight(json) {
+            json = json.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function (match) {
+                let cls = 'json-number';
+                if (/^"/.test(match)) {
+                    if (/:$/.test(match)) {
+                        cls = 'json-key';
+                    } else {
+                        cls = 'json-string';
+                    }
+                }
+                return '<span class="' + cls + '">' + match + '</span>';
+            });
+        }
+    </script>
+</body>
+</html>
